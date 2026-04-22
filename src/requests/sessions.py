@@ -449,9 +449,6 @@ class Session(SessionRedirectMixin):
         #:     }
         self.method_defaults = {
             "HEAD": {"allow_redirects": False},
-            "POST": {"allow_redirects": False},
-            "PUT": {"allow_redirects": False},
-            "PATCH": {"allow_redirects": False},
         }
 
         #: Trust environment settings for proxy configuration, default

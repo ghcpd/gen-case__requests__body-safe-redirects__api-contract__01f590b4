@@ -16,9 +16,6 @@ from . import sessions
 # explicit caller-supplied value).
 _METHOD_DEFAULTS = {
     "HEAD": {"allow_redirects": False},
-    "POST": {"allow_redirects": False},
-    "PUT": {"allow_redirects": False},
-    "PATCH": {"allow_redirects": False},
 }
 
 
