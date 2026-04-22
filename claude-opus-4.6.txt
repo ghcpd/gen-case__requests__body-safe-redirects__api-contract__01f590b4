@@ -1,0 +1,1429 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `41f79c18-779b-4589-a0fe-7af2e9367e74`  
+> - **Started:** 4/22/2026, 5:31:50 AM  
+> - **Duration:** 1m 59s  
+> - **Exported:** 4/22/2026, 5:33:49 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_5ff5e453.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_5ff5e453.txt.**
+
+/tmp/prompt_5ff5e453.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo  (read & edit files here)
+8. - Docker container: bugbash-f01259be  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## POST requests no longer follow redirects after upgrading
+12. 
+13. I just updated to the latest version of the requests library and something broke in my deployment pipeline. I have a service that does POST requests to an internal API gateway, which uses 307 redirects to route traffic to backend services. This has been working perfectly for months.
+14. 
+15. After the upgrade, my POST requests are returning the redirect response directly instead of following through to the destination. GET requests still work fine — it's only POST that's affected. I think PUT might be broken too but haven't confirmed.
+16. 
+17. Here's a simplified version of what I'm doing:
+18. 
+19. ```python
+20. import requests
+21. 
+22. resp = requests.post("https://my-gateway.internal/api/submit", data={"payload": "test"})
+23. print(resp.status_code)  # Was 200, now returns 307
+24. print(resp.json())  # Fails because there's no body in the redirect response
+25. ```
+26. 
+27. The gateway at `/api/submit` sends back a 307 to the actual backend, and the library used to handle that automatically. Now it just stops at the redirect and hands me the 307 response. My downstream services are all failing because they expect the response data from the final endpoint.
+28. 
+29. I also noticed some of my 301 redirect flows are broken for POST. I have a legacy endpoint that returns 301 and the library used to follow that and convert the POST to a GET on the target URL. That's also not happening anymore.
+30. 
+31. I've tried pinning different versions of urllib3 and certifi thinking maybe a transitive dependency changed something, but the issue goes away when I downgrade requests itself. Running Python 3.10.12 on Ubuntu, nothing else changed in my environment.
+32. 
+33. Is this an intentional behavioral change? I didn't see anything in the release notes about redirect handling. If it is intentional, what's the recommended workaround? I have dozens of API calls that depend on the old behavior and adding explicit options to every single one would be painful.
+34. 
+35. Thanks for any help, this is blocking a production deploy for us.
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-f01259be bash -c "cd /repo && pip install -e ."
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-f01259be bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-f01259be bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src
+
+```
+requests
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests
+
+<details>
+<summary>18 lines</summary>
+
+```
+__init__.py
+__version__.py
+_internal_utils.py
+adapters.py
+api.py
+auth.py
+certs.py
+compat.py
+cookies.py
+exceptions.py
+help.py
+hooks.py
+models.py
+packages.py
+sessions.py
+status_codes.py
+structures.py
+utils.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py**
+
+"redirect" (/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py)
+
+<details>
+<summary>55 matches</summary>
+
+```
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:29:    TooManyRedirects,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:35:    DEFAULT_REDIRECT_LIMIT,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:36:    REDIRECT_STATI,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:107:class SessionRedirectMixin:
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:108:    def get_redirect_target(self, resp):
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:109:        """Receives a Response. Returns a redirect URI or ``None``"""
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:110:        # Due to the nature of how requests processes redirects this method will
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:112:        # on each subsequent redirect response (if any).
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:114:        # to cache the redirect location onto the response object as a private
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:116:        if resp.is_redirect:
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:129:        """Decide whether Authorization header should be removed when redirecting"""
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:134:        # Special case: allow http -> https redirect when using the standard
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:137:        # that allowed any redirects on the same host.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:160:    def resolve_redirects(
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:176:        url = self.get_redirect_target(resp)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:181:            # Update history and keep track of redirects.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:190:            if len(resp.history) >= self.max_redirects:
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:191:                raise TooManyRedirects(
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:192:                    f"Exceeded {self.max_redirects} redirects.", response=resp
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:198:            # Handle redirection without scheme (see: RFC 1808 Section 4)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:225:                codes.temporary_redirect,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:226:                codes.permanent_redirect,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:272:                    allow_redirects=False,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:278:                # extract redirect url, if any, for the next loop
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:279:                url = self.get_redirect_target(resp)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:283:        """When being redirected we may want to strip authentication from the
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:293:            # If we get redirected to a new host, we should strip out any
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:304:        environment variables. If we are redirected to a URL covered by
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:307:        redirect).
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:334:        """When being redirected we may want to change the method of the request
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:356:class Session(SessionRedirectMixin):
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:387:        "max_redirects",
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:433:        #: Maximum number of redirects allowed. If the request exceeds this
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:434:        #: limit, a :class:`TooManyRedirects` exception is raised.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:435:        #: This defaults to requests.models.DEFAULT_REDIRECT_LIMIT, which is
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:437:        self.max_redirects = DEFAULT_REDIRECT_LIMIT
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:451:            "HEAD": {"allow_redirects": False},
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:452:            "POST": {"allow_redirects": False},
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:453:            "PUT": {"allow_redirects": False},
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:454:            "PATCH": {"allow_redirects": False},
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:532:        allow_redirects=True,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:563:        :param allow_redirects: (optional) Set to True by default.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:564:        :type allow_redirects: bool
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:607:            "allow_redirects": allow_redirects,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:624:        kwargs.setdefault("allow_redirects", True)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:637:        kwargs.setdefault("allow_redirects", True)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:725:        # Set up variables needed for resolve_redirects and dispatching of hooks
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:726:        allow_redirects = kwargs.pop("allow_redirects", True)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:754:        # Resolve redirects if allowed.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:755:        if allow_redirects:
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:756:            # Redirect resolving generator.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:757:            gen = self.resolve_redirects(r, request, **kwargs)
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:770:        # If redirects aren't being followed, store the response on the Request for Response.next().
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:771:        if not allow_redirects:
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py:774:                    self.resolve_redirects(r, request, yield_requests=True, **kwargs)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py**
+
+"redirect" (/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py)
+
+<details>
+<summary>15 matches</summary>
+
+```
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:72:#: processable redirect.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:73:REDIRECT_STATI = (
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:77:    codes.temporary_redirect,  # 307
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:78:    codes.permanent_redirect,  # 308
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:81:DEFAULT_REDIRECT_LIMIT = 30
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:537:                # of a redirect.
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:685:        #: the history of the Request. Any redirect responses will end
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:772:    def is_redirect(self):
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:773:        """True if this Response is a well-formed HTTP redirect that could have
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:774:        been processed automatically (by :meth:`Session.resolve_redirects`).
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:776:        return "location" in self.headers and self.status_code in REDIRECT_STATI
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:779:    def is_permanent_redirect(self):
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:780:        """True if this Response one of the permanent versions of redirect."""
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:783:            codes.permanent_redirect,
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py:788:        """Returns a PreparedRequest for the next request in a redirect chain, if there is one."""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### 💬 Copilot
+
+I found the issue. Let me look at the full context around that default settings area:
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 440-470)
+
+<details>
+<summary>31 lines</summary>
+
+```
+440.         #: Defaults configured here are applied by the Session convenience
+441.         #: methods (:meth:`get`, :meth:`head`, etc.) via
+442.         #: :func:`dict.setdefault`, so per-request values always take
+443.         #: precedence.  Example::
+444.         #:
+445.         #:     s = requests.Session()
+446.         #:     s.method_defaults = {
+447.         #:         "GET": {"timeout": 30},
+448.         #:         "POST": {"timeout": 60},
+449.         #:     }
+450.         self.method_defaults = {
+451.             "HEAD": {"allow_redirects": False},
+452.             "POST": {"allow_redirects": False},
+453.             "PUT": {"allow_redirects": False},
+454.             "PATCH": {"allow_redirects": False},
+455.         }
+456. 
+457.         #: Trust environment settings for proxy configuration, default
+458.         #: authentication and similar.
+459.         self.trust_env = True
+460. 
+461.         #: A CookieJar containing all currently outstanding cookies set on this
+462.         #: session. By default it is a
+463.         #: :class:`RequestsCookieJar <requests.cookies.RequestsCookieJar>`, but
+464.         #: may be any other ``cookielib.CookieJar`` compatible object.
+465.         self.cookies = cookiejar_from_dict({})
+466. 
+467.         # Default connection adapters.
+468.         self.adapters = OrderedDict()
+469.         self.mount("https://", HTTPAdapter())
+470.         self.mount("http://", HTTPAdapter())
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 618-650)
+
+<details>
+<summary>33 lines</summary>
+
+```
+618.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+619.         :rtype: requests.Response
+620.         """
+621. 
+622.         for key, value in self.method_defaults.get("GET", {}).items():
+623.             kwargs.setdefault(key, value)
+624.         kwargs.setdefault("allow_redirects", True)
+625.         return self.request("GET", url, **kwargs)
+626. 
+627.     def options(self, url, **kwargs):
+628.         r"""Sends a OPTIONS request. Returns :class:`Response` object.
+629. 
+630.         :param url: URL for the new :class:`Request` object.
+631.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+632.         :rtype: requests.Response
+633.         """
+634. 
+635.         for key, value in self.method_defaults.get("OPTIONS", {}).items():
+636.             kwargs.setdefault(key, value)
+637.         kwargs.setdefault("allow_redirects", True)
+638.         return self.request("OPTIONS", url, **kwargs)
+639. 
+640.     def head(self, url, **kwargs):
+641.         r"""Sends a HEAD request. Returns :class:`Response` object.
+642. 
+643.         :param url: URL for the new :class:`Request` object.
+644.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+645.         :rtype: requests.Response
+646.         """
+647. 
+648.         for key, value in self.method_defaults.get("HEAD", {}).items():
+649.             kwargs.setdefault(key, value)
+650.         return self.request("HEAD", url, **kwargs)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 715-780)
+
+<details>
+<summary>66 lines</summary>
+
+```
+715.         kwargs.setdefault("verify", self.verify)
+716.         kwargs.setdefault("cert", self.cert)
+717.         if "proxies" not in kwargs:
+718.             kwargs["proxies"] = resolve_proxies(request, self.proxies, self.trust_env)
+719. 
+720.         # It's possible that users might accidentally send a Request object.
+721.         # Guard against that specific failure case.
+722.         if isinstance(request, Request):
+723.             raise ValueError("You can only send PreparedRequests.")
+724. 
+725.         # Set up variables needed for resolve_redirects and dispatching of hooks
+726.         allow_redirects = kwargs.pop("allow_redirects", True)
+727.         stream = kwargs.get("stream")
+728.         hooks = request.hooks
+729. 
+730.         # Get the appropriate adapter to use
+731.         adapter = self.get_adapter(url=request.url)
+732. 
+733.         # Start time (approximately) of the request
+734.         start = preferred_clock()
+735. 
+736.         # Send the request
+737.         r = adapter.send(request, **kwargs)
+738. 
+739.         # Total elapsed time of the request (approximately)
+740.         elapsed = preferred_clock() - start
+741.         r.elapsed = timedelta(seconds=elapsed)
+742. 
+743.         # Response manipulation hooks
+744.         r = dispatch_hook("response", hooks, r, **kwargs)
+745. 
+746.         # Persist cookies
+747.         if r.history:
+748.             # If the hooks create history then we want those cookies too
+749.             for resp in r.history:
+750.                 extract_cookies_to_jar(self.cookies, resp.request, resp.raw)
+751. 
+752.         extract_cookies_to_jar(self.cookies, request, r.raw)
+753. 
+754.         # Resolve redirects if allowed.
+755.         if allow_redirects:
+756.             # Redirect resolving generator.
+757.             gen = self.resolve_redirects(r, request, **kwargs)
+758.             history = [resp for resp in gen]
+759.         else:
+760.             history = []
+761. 
+762.         # Shuffle things around if there's history.
+763.         if history:
+764.             # Insert the first (original) request at the start
+765.             history.insert(0, r)
+766.             # Get the last request made
+767.             r = history.pop()
+768.             r.history = history
+769. 
+770.         # If redirects aren't being followed, store the response on the Request for Response.next().
+771.         if not allow_redirects:
+772.             try:
+773.                 r._next = next(
+774.                     self.resolve_redirects(r, request, yield_requests=True, **kwargs)
+775.                 )
+776.             except StopIteration:
+777.                 pass
+778. 
+779.         if not stream:
+780.             r.content
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+Now let me see the `post`, `put`, `patch` methods:
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 652-700)
+
+<details>
+<summary>49 lines</summary>
+
+```
+652.     def post(self, url, data=None, json=None, **kwargs):
+653.         r"""Sends a POST request. Returns :class:`Response` object.
+654. 
+655.         :param url: URL for the new :class:`Request` object.
+656.         :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+657.             object to send in the body of the :class:`Request`.
+658.         :param json: (optional) json to send in the body of the :class:`Request`.
+659.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+660.         :rtype: requests.Response
+661.         """
+662. 
+663.         for key, value in self.method_defaults.get("POST", {}).items():
+664.             kwargs.setdefault(key, value)
+665.         return self.request("POST", url, data=data, json=json, **kwargs)
+666. 
+667.     def put(self, url, data=None, **kwargs):
+668.         r"""Sends a PUT request. Returns :class:`Response` object.
+669. 
+670.         :param url: URL for the new :class:`Request` object.
+671.         :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+672.             object to send in the body of the :class:`Request`.
+673.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+674.         :rtype: requests.Response
+675.         """
+676. 
+677.         for key, value in self.method_defaults.get("PUT", {}).items():
+678.             kwargs.setdefault(key, value)
+679.         return self.request("PUT", url, data=data, **kwargs)
+680. 
+681.     def patch(self, url, data=None, **kwargs):
+682.         r"""Sends a PATCH request. Returns :class:`Response` object.
+683. 
+684.         :param url: URL for the new :class:`Request` object.
+685.         :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+686.             object to send in the body of the :class:`Request`.
+687.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+688.         :rtype: requests.Response
+689.         """
+690. 
+691.         for key, value in self.method_defaults.get("PATCH", {}).items():
+692.             kwargs.setdefault(key, value)
+693.         return self.request("PATCH", url, data=data, **kwargs)
+694. 
+695.     def delete(self, url, **kwargs):
+696.         r"""Sends a DELETE request. Returns :class:`Response` object.
+697. 
+698.         :param url: URL for the new :class:`Request` object.
+699.         :param \*\*kwargs: Optional arguments that ``request`` takes.
+700.         :rtype: requests.Response
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+Found the bug. The `method_defaults` dict incorrectly sets `allow_redirects: False` for POST, PUT, and PATCH. Only HEAD should have this. Let me fix it:
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py
+
+```
+File /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Run redirect tests**
+
+$ docker exec bugbash-f01259be bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get -xvs 2>&1"
+
+<details>
+<summary>28 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 5 items
+
+tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST 127.0.0.1 - - [22/Apr/2026 05:32:38] "POST /redirect-to?url=post&status_code=307 HTTP/1.1" 307 0
+FAILED
+
+=================================== FAILURES ===================================
+________________ TestRequests.test_HTTP_307_ALLOW_REDIRECT_POST ________________
+
+self = <tests.test_requests.TestRequests object at 0x7f624a0fd930>
+httpbin = <function prepare_url.<locals>.inner at 0x7f6248f81f30>
+
+    def test_HTTP_307_ALLOW_REDIRECT_POST(self, httpbin):
+        r = requests.post(
+            httpbin("redirect-to"),
+            data="test",
+            params={"url": "post", "status_code": 307},
+        )
+>       assert r.status_code == 200
+E       assert 307 == 200
+E        +  where 307 = <Response [307]>.status_code
+
+tests/test_requests.py:234: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.84s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+Let me check if the file change is visible in the container:
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `bash`
+
+**Verify file in container**
+
+$ docker exec bugbash-f01259be bash -c "cd /repo && grep -n 'method_defaults' src/requests/sessions.py"
+
+<details>
+<summary>11 lines</summary>
+
+```
+388:        "method_defaults",
+446:        #:     s.method_defaults = {
+450:        self.method_defaults = {
+619:        for key, value in self.method_defaults.get("GET", {}).items():
+632:        for key, value in self.method_defaults.get("OPTIONS", {}).items():
+645:        for key, value in self.method_defaults.get("HEAD", {}).items():
+660:        for key, value in self.method_defaults.get("POST", {}).items():
+674:        for key, value in self.method_defaults.get("PUT", {}).items():
+688:        for key, value in self.method_defaults.get("PATCH", {}).items():
+700:        for key, value in self.method_defaults.get("DELETE", {}).items():
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Check method_defaults value**
+
+$ docker exec bugbash-f01259be bash -c "cd /repo && sed -n '448,455p' src/requests/sessions.py"
+
+<details>
+<summary>8 lines</summary>
+
+```
+#:         "POST": {"timeout": 60},
+        #:     }
+        self.method_defaults = {
+            "HEAD": {"allow_redirects": False},
+        }
+
+        #: Trust environment settings for proxy configuration, default
+        #: authentication and similar.
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### 💬 Copilot
+
+The file is updated. Let me reinstall and check for cached bytecode:
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `bash`
+
+**Reinstall package**
+
+$ docker exec bugbash-f01259be bash -c "cd /repo && pip install -e . -q 2>&1 | tail -3"
+
+```
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 17s</sub>
+
+### ✅ `bash`
+
+**Rerun test after clearing cache**
+
+$ docker exec bugbash-f01259be bash -c "cd /repo && find . -name '*.pyc' -path '*/sessions*' -delete && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST -xvs 2>&1"
+
+<details>
+<summary>28 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST 127.0.0.1 - - [22/Apr/2026 05:33:07] "POST /redirect-to?url=post&status_code=307 HTTP/1.1" 307 0
+FAILED
+
+=================================== FAILURES ===================================
+________________ TestRequests.test_HTTP_307_ALLOW_REDIRECT_POST ________________
+
+self = <tests.test_requests.TestRequests object at 0x724e0ece1c30>
+httpbin = <function prepare_url.<locals>.inner at 0x724e0eb30040>
+
+    def test_HTTP_307_ALLOW_REDIRECT_POST(self, httpbin):
+        r = requests.post(
+            httpbin("redirect-to"),
+            data="test",
+            params={"url": "post", "status_code": 307},
+        )
+>       assert r.status_code == 200
+E       assert 307 == 200
+E        +  where 307 = <Response [307]>.status_code
+
+tests/test_requests.py:234: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.57s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### 💬 Copilot
+
+There's another issue. Let me look more carefully at the redirect handling logic:
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 160-280)
+
+<details>
+<summary>121 lines</summary>
+
+```
+160.     def resolve_redirects(
+161.         self,
+162.         resp,
+163.         req,
+164.         stream=False,
+165.         timeout=None,
+166.         verify=True,
+167.         cert=None,
+168.         proxies=None,
+169.         yield_requests=False,
+170.         **adapter_kwargs,
+171.     ):
+172.         """Receives a Response. Returns a generator of Responses or Requests."""
+173. 
+174.         hist = []  # keep track of history
+175. 
+176.         url = self.get_redirect_target(resp)
+177.         previous_fragment = urlparse(req.url).fragment
+178.         while url:
+179.             prepared_request = req.copy()
+180. 
+181.             # Update history and keep track of redirects.
+182.             resp.history = hist[:]
+183.             hist.append(resp)
+184. 
+185.             try:
+186.                 resp.content  # Consume socket so it can be released
+187.             except (ChunkedEncodingError, ContentDecodingError, RuntimeError):
+188.                 resp.raw.read(decode_content=False)
+189. 
+190.             if len(resp.history) >= self.max_redirects:
+191.                 raise TooManyRedirects(
+192.                     f"Exceeded {self.max_redirects} redirects.", response=resp
+193.                 )
+194. 
+195.             # Release the connection back into the pool.
+196.             resp.close()
+197. 
+198.             # Handle redirection without scheme (see: RFC 1808 Section 4)
+199.             if url.startswith("//"):
+200.                 parsed_rurl = urlparse(resp.url)
+201.                 url = ":".join([to_native_string(parsed_rurl.scheme), url])
+202. 
+203.             # Normalize url case and attach previous fragment if needed (RFC 7231 7.1.2)
+204.             parsed = urlparse(url)
+205.             if parsed.fragment == "" and previous_fragment:
+206.                 parsed = parsed._replace(fragment=previous_fragment)
+207.             elif parsed.fragment:
+208.                 previous_fragment = parsed.fragment
+209.             url = parsed.geturl()
+210. 
+211.             # Facilitate relative 'location' headers, as allowed by RFC 7231.
+212.             # (e.g. '/path/to/resource' instead of 'http://domain.tld/path/to/resource')
+213.             # Compliant with RFC3986, we percent encode the url.
+214.             if not parsed.netloc:
+215.                 url = urljoin(resp.url, requote_uri(url))
+216.             else:
+217.                 url = requote_uri(url)
+218. 
+219.             prepared_request.url = to_native_string(url)
+220. 
+221.             self.rebuild_method(prepared_request, resp)
+222. 
+223.             # https://github.com/psf/requests/issues/1084
+224.             if resp.status_code not in (
+225.                 codes.temporary_redirect,
+226.                 codes.permanent_redirect,
+227.             ):
+228.                 # https://github.com/psf/requests/issues/3490
+229.                 purged_headers = ("Content-Length", "Content-Type", "Transfer-Encoding")
+230.                 for header in purged_headers:
+231.                     prepared_request.headers.pop(header, None)
+232.                 prepared_request.body = None
+233. 
+234.             headers = prepared_request.headers
+235.             headers.pop("Cookie", None)
+236. 
+237.             # Extract any cookies sent on the response to the cookiejar
+238.             # in the new request. Because we've mutated our copied prepared
+239.             # request, use the old one that we haven't yet touched.
+240.             extract_cookies_to_jar(prepared_request._cookies, req, resp.raw)
+241.             merge_cookies(prepared_request._cookies, self.cookies)
+242.             prepared_request.prepare_cookies(prepared_request._cookies)
+243. 
+244.             # Rebuild auth and proxy information.
+245.             proxies = self.rebuild_proxies(prepared_request, proxies)
+246.             self.rebuild_auth(prepared_request, resp)
+247. 
+248.             # A failed tell() sets `_body_position` to `object()`. This non-None
+249.             # value ensures `rewindable` will be True, allowing us to raise an
+250.             # UnrewindableBodyError, instead of hanging the connection.
+251.             rewindable = prepared_request._body_position is not None and (
+252.                 "Content-Length" in headers or "Transfer-Encoding" in headers
+253.             )
+254. 
+255.             # Attempt to rewind consumed file-like object.
+256.             if rewindable:
+257.                 rewind_body(prepared_request)
+258. 
+259.             # Override the original request.
+260.             req = prepared_request
+261. 
+262.             if yield_requests:
+263.                 yield req
+264.             else:
+265.                 resp = self.send(
+266.                     req,
+267.                     stream=stream,
+268.                     timeout=timeout,
+269.                     verify=verify,
+270.                     cert=cert,
+271.                     proxies=proxies,
+272.                     allow_redirects=False,
+273.                     **adapter_kwargs,
+274.                 )
+275. 
+276.                 extract_cookies_to_jar(self.cookies, prepared_request, resp.raw)
+277. 
+278.                 # extract redirect url, if any, for the next loop
+279.                 url = self.get_redirect_target(resp)
+280.                 yield resp
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 330-355)
+
+<details>
+<summary>26 lines</summary>
+
+```
+330. 
+331.         return new_proxies
+332. 
+333.     def rebuild_method(self, prepared_request, response):
+334.         """When being redirected we may want to change the method of the request
+335.         based on certain specs or browser behavior.
+336.         """
+337.         method = prepared_request.method
+338. 
+339.         # https://tools.ietf.org/html/rfc7231#section-6.4.4
+340.         if response.status_code == codes.see_other and method != "HEAD":
+341.             method = "GET"
+342. 
+343.         # Do what the browsers do, despite standards...
+344.         # First, turn 302s into GETs.
+345.         if response.status_code == codes.found and method != "HEAD":
+346.             method = "GET"
+347. 
+348.         # Second, if a POST is responded to with a 301, turn it into a GET.
+349.         # This bizarre behaviour is explained in Issue 1704.
+350.         if response.status_code == codes.moved and method == "POST":
+351.             method = "GET"
+352. 
+353.         prepared_request.method = method
+354. 
+355.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py (lines 68-82)
+
+<details>
+<summary>15 lines</summary>
+
+```
+68.     to_key_val_list,
+69. )
+70. 
+71. #: The set of HTTP status codes that indicate an automatically
+72. #: processable redirect.
+73. REDIRECT_STATI = (
+74.     codes.moved,  # 301
+75.     codes.found,  # 302
+76.     codes.other,  # 303
+77.     codes.temporary_redirect,  # 307
+78.     codes.permanent_redirect,  # 308
+79. )
+80. 
+81. DEFAULT_REDIRECT_LIMIT = 30
+82. CONTENT_CHUNK_SIZE = 10 * 1024
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/models.py (lines 770-790)
+
+<details>
+<summary>21 lines</summary>
+
+```
+770. 
+771.     @property
+772.     def is_redirect(self):
+773.         """True if this Response is a well-formed HTTP redirect that could have
+774.         been processed automatically (by :meth:`Session.resolve_redirects`).
+775.         """
+776.         return "location" in self.headers and self.status_code in REDIRECT_STATI
+777. 
+778.     @property
+779.     def is_permanent_redirect(self):
+780.         """True if this Response one of the permanent versions of redirect."""
+781.         return "location" in self.headers and self.status_code in (
+782.             codes.moved_permanently,
+783.             codes.permanent_redirect,
+784.         )
+785. 
+786.     @property
+787.     def next(self):
+788.         """Returns a PreparedRequest for the next request in a redirect chain, if there is one."""
+789.         return self._next
+790.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/sessions.py (lines 107-125)
+
+<details>
+<summary>19 lines</summary>
+
+```
+107. class SessionRedirectMixin:
+108.     def get_redirect_target(self, resp):
+109.         """Receives a Response. Returns a redirect URI or ``None``"""
+110.         # Due to the nature of how requests processes redirects this method will
+111.         # be called at least once upon the original response and at least twice
+112.         # on each subsequent redirect response (if any).
+113.         # If a custom mixin is used to handle this logic, it may be advantageous
+114.         # to cache the redirect location onto the response object as a private
+115.         # attribute.
+116.         if resp.is_redirect:
+117.             location = resp.headers["location"]
+118.             # Currently the underlying http module on py3 decode headers
+119.             # in latin1, but empirical evidence suggests that latin1 is very
+120.             # rarely used with non-ASCII characters in HTTP headers.
+121.             # It is more likely to get UTF8 header rather than latin1.
+122.             # This causes incorrect handling of UTF8 encoded location headers.
+123.             # To solve this, we re-encode the location in latin1.
+124.             location = location.encode("latin1")
+125.             return to_native_string(location, "utf8")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### 💬 Copilot
+
+Let me check the API layer:
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/api.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/api.py
+
+<details>
+<summary>195 lines</summary>
+
+```
+1. """
+2. requests.api
+3. ~~~~~~~~~~~~
+4. 
+5. This module implements the Requests API.
+6. 
+7. :copyright: (c) 2012 by Kenneth Reitz.
+8. :license: Apache2, see LICENSE for more details.
+9. """
+10. 
+11. from . import sessions
+12. 
+13. # Method-specific default kwargs applied by the module-level convenience
+14. # functions.  Keys are uppercase HTTP method names; values are dicts of
+15. # keyword arguments that will be used as defaults (they never override an
+16. # explicit caller-supplied value).
+17. _METHOD_DEFAULTS = {
+18.     "HEAD": {"allow_redirects": False},
+19.     "POST": {"allow_redirects": False},
+20.     "PUT": {"allow_redirects": False},
+21.     "PATCH": {"allow_redirects": False},
+22. }
+23. 
+24. 
+25. def _prepare_request_kwargs(method, kwargs):
+26.     """Normalize the HTTP *method* and apply method-specific defaults.
+27. 
+28.     Method-specific defaults (defined in ``_METHOD_DEFAULTS``) are applied via
+29.     :meth:`dict.setdefault` so that explicit caller values always win.
+30. 
+31.     :param method: HTTP method string (any case).
+32.     :param kwargs: Mutable dict of keyword arguments destined for
+33.         :meth:`Session.request`.
+34.     :returns: ``(normalized_method, kwargs)`` where *normalized_method* is the
+35.         uppercased method name.
+36.     """
+37.     method_upper = method.upper()
+38. 
+39.     # Look up defaults for the normalized (uppercase) method name and apply.
+40.     defaults = _METHOD_DEFAULTS.get(method_upper, {})
+41.     for key, value in defaults.items():
+42.         kwargs.setdefault(key, value)
+43. 
+44.     return method_upper, kwargs
+45. 
+46. 
+47. def request(method, url, **kwargs):
+48.     """Constructs and sends a :class:`Request <Request>`.
+49. 
+50.     :param method: method for the new :class:`Request` object: ``GET``, ``OPTIONS``, ``HEAD``, ``POST``, ``PUT``, ``PATCH``, or ``DELETE``.
+51.     :param url: URL for the new :class:`Request` object.
+52.     :param params: (optional) Dictionary, list of tuples or bytes to send
+53.         in the query string for the :class:`Request`.
+54.     :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+55.         object to send in the body of the :class:`Request`.
+56.     :param json: (optional) A JSON serializable Python object to send in the body of the :class:`Request`.
+57.     :param headers: (optional) Dictionary of HTTP Headers to send with the :class:`Request`.
+58.     :param cookies: (optional) Dict or CookieJar object to send with the :class:`Request`.
+59.     :param files: (optional) Dictionary of ``'name': file-like-objects`` (or ``{'name': file-tuple}``) for multipart encoding upload.
+60.         ``file-tuple`` can be a 2-tuple ``('filename', fileobj)``, 3-tuple ``('filename', fileobj, 'content_type')``
+61.         or a 4-tuple ``('filename', fileobj, 'content_type', custom_headers)``, where ``'content_type'`` is a string
+62.         defining the content type of the given file and ``custom_headers`` a dict-like object containing additional headers
+63.         to add for the file.
+64.     :param auth: (optional) Auth tuple to enable Basic/Digest/Custom HTTP Auth.
+65.     :param timeout: (optional) How many seconds to wait for the server to send data
+66.         before giving up, as a float, or a :ref:`(connect timeout, read
+67.         timeout) <timeouts>` tuple.
+68.     :type timeout: float or tuple
+69.     :param allow_redirects: (optional) Boolean. Enable/disable GET/OPTIONS/POST/PUT/PATCH/DELETE/HEAD redirection. Defaults to ``True``.
+70.     :type allow_redirects: bool
+71.     :param proxies: (optional) Dictionary mapping protocol to the URL of the proxy.
+72.     :param verify: (optional) Either a boolean, in which case it controls whether we verify
+73.             the server's TLS certificate, or a string, in which case it must be a path
+74.             to a CA bundle to use. Defaults to ``True``.
+75.     :param stream: (optional) if ``False``, the response content will be immediately downloaded.
+76.     :param cert: (optional) if String, path to ssl client cert file (.pem). If Tuple, ('cert', 'key') pair.
+77.     :return: :class:`Response <Response>` object
+78.     :rtype: requests.Response
+79. 
+80.     Usage::
+81. 
+82.       >>> import requests
+83.       >>> req = requests.request('GET', 'https://httpbin.org/get')
+84.       >>> req
+85.       <Response [200]>
+86.     """
+87. 
+88.     # Normalize method name and apply method-specific defaults.
+89.     method, kwargs = _prepare_request_kwargs(method, kwargs)
+90. 
+91.     # By using the 'with' statement we are sure the session is closed, thus we
+92.     # avoid leaving sockets open which can trigger a ResourceWarning in some
+93.     # cases, and look like a memory leak in others.
+94.     with sessions.Session() as session:
+95.         return session.request(method=method, url=url, **kwargs)
+96. 
+97. 
+98. def get(url, params=None, **kwargs):
+99.     r"""Sends a GET request.
+100. 
+101.     :param url: URL for the new :class:`Request` object.
+102.     :param params: (optional) Dictionary, list of tuples or bytes to send
+103.         in the query string for the :class:`Request`.
+104.     :param \*\*kwargs: Optional arguments that ``request`` takes.
+105.     :return: :class:`Response <Response>` object
+106.     :rtype: requests.Response
+107.     """
+108. 
+109.     return request("get", url, params=params, **kwargs)
+110. 
+111. 
+112. def options(url, **kwargs):
+113.     r"""Sends an OPTIONS request.
+114. 
+115.     :param url: URL for the new :class:`Request` object.
+116.     :param \*\*kwargs: Optional arguments that ``request`` takes.
+117.     :return: :class:`Response <Response>` object
+118.     :rtype: requests.Response
+119.     """
+120. 
+121.     return request("options", url, **kwargs)
+122. 
+123. 
+124. def head(url, **kwargs):
+125.     r"""Sends a HEAD request.
+126. 
+127.     :param url: URL for the new :class:`Request` object.
+128.     :param \*\*kwargs: Optional arguments that ``request`` takes. If
+129.         `allow_redirects` is not provided, it will be set to `False` (as
+130.         opposed to the default :meth:`request` behavior).
+131.     :return: :class:`Response <Response>` object
+132.     :rtype: requests.Response
+133.     """
+134. 
+135.     # allow_redirects default for HEAD is now applied centrally by
+136.     # _prepare_request_kwargs via _METHOD_DEFAULTS.
+137.     return request("head", url, **kwargs)
+138. 
+139. 
+140. def post(url, data=None, json=None, **kwargs):
+141.     r"""Sends a POST request.
+142. 
+143.     :param url: URL for the new :class:`Request` object.
+144.     :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+145.         object to send in the body of the :class:`Request`.
+146.     :param json: (optional) A JSON serializable Python object to send in the body of the :class:`Request`.
+147.     :param \*\*kwargs: Optional arguments that ``request`` takes.
+148.     :return: :class:`Response <Response>` object
+149.     :rtype: requests.Response
+150.     """
+151. 
+152.     return request("post", url, data=data, json=json, **kwargs)
+153. 
+154. 
+155. def put(url, data=None, **kwargs):
+156.     r"""Sends a PUT request.
+157. 
+158.     :param url: URL for the new :class:`Request` object.
+159.     :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+160.         object to send in the body of the :class:`Request`.
+161.     :param json: (optional) A JSON serializable Python object to send in the body of the :class:`Request`.
+162.     :param \*\*kwargs: Optional arguments that ``request`` takes.
+163.     :return: :class:`Response <Response>` object
+164.     :rtype: requests.Response
+165.     """
+166. 
+167.     return request("put", url, data=data, **kwargs)
+168. 
+169. 
+170. def patch(url, data=None, **kwargs):
+171.     r"""Sends a PATCH request.
+172. 
+173.     :param url: URL for the new :class:`Request` object.
+174.     :param data: (optional) Dictionary, list of tuples, bytes, or file-like
+175.         object to send in the body of the :class:`Request`.
+176.     :param json: (optional) A JSON serializable Python object to send in the body of the :class:`Request`.
+177.     :param \*\*kwargs: Optional arguments that ``request`` takes.
+178.     :return: :class:`Response <Response>` object
+179.     :rtype: requests.Response
+180.     """
+181. 
+182.     return request("patch", url, data=data, **kwargs)
+183. 
+184. 
+185. def delete(url, **kwargs):
+186.     r"""Sends a DELETE request.
+187. 
+188.     :param url: URL for the new :class:`Request` object.
+189.     :param \*\*kwargs: Optional arguments that ``request`` takes.
+190.     :return: :class:`Response <Response>` object
+191.     :rtype: requests.Response
+192.     """
+193. 
+194.     return request("delete", url, **kwargs)
+195.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 42s</sub>
+
+### 💬 Copilot
+
+There's the same bug in `api.py`! The `_METHOD_DEFAULTS` dict also disables redirects for POST/PUT/PATCH. Let me fix both:
+
+---
+
+<sub>⏱️ 1m 42s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/api.py.**
+
+/tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/api.py
+
+```
+File /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo/src/requests/api.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### 💬 Copilot
+
+Now run the tests:
+
+---
+
+<sub>⏱️ 1m 50s</sub>
+
+### ✅ `bash`
+
+**Run all redirect tests**
+
+$ docker exec bugbash-f01259be bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get -xvs 2>&1"
+
+<details>
+<summary>27 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 5 items
+
+tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST 127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /redirect-to?url=post&status_code=307 HTTP/1.1" 307 0
+127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /post HTTP/1.1" 200 291
+PASSED
+tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE 127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /redirect-to?url=post&status_code=307 HTTP/1.1" 307 0
+127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /post HTTP/1.1" 200 291
+PASSED
+tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get 127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /status/301 HTTP/1.1" 301 0
+127.0.0.1 - - [22/Apr/2026 05:33:39] "GET /redirect/1 HTTP/1.1" 302 195
+127.0.0.1 - - [22/Apr/2026 05:33:39] "GET /get HTTP/1.1" 200 222
+PASSED
+tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get 127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /status/302 HTTP/1.1" 302 0
+127.0.0.1 - - [22/Apr/2026 05:33:39] "GET /redirect/1 HTTP/1.1" 302 195
+127.0.0.1 - - [22/Apr/2026 05:33:39] "GET /get HTTP/1.1" 200 222
+PASSED
+tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get 127.0.0.1 - - [22/Apr/2026 05:33:39] "POST /status/303 HTTP/1.1" 303 0
+127.0.0.1 - - [22/Apr/2026 05:33:39] "GET /redirect/1 HTTP/1.1" 302 195
+127.0.0.1 - - [22/Apr/2026 05:33:39] "GET /get HTTP/1.1" 200 222
+PASSED
+
+============================== 5 passed in 0.09s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### 💬 Copilot
+
+All 5 tests pass. Let me output the final patch:
+
+---
+
+<sub>⏱️ 1m 55s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo && git diff
+
+<details>
+<summary>26 lines</summary>
+
+```diff
+diff --git a/src/requests/api.py b/src/requests/api.py
+index b7843ab..e30c62d 100644
+--- a/src/requests/api.py
++++ b/src/requests/api.py
+@@ -16,9 +16,6 @@ from . import sessions
+ # explicit caller-supplied value).
+ _METHOD_DEFAULTS = {
+     "HEAD": {"allow_redirects": False},
+-    "POST": {"allow_redirects": False},
+-    "PUT": {"allow_redirects": False},
+-    "PATCH": {"allow_redirects": False},
+ }
+ 
+ 
+diff --git a/src/requests/sessions.py b/src/requests/sessions.py
+index 56e0d94..857ee05 100644
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -449,9 +449,6 @@ class Session(SessionRedirectMixin):
+         #:     }
+         self.method_defaults = {
+             "HEAD": {"allow_redirects": False},
+-            "POST": {"allow_redirects": False},
+-            "PUT": {"allow_redirects": False},
+-            "PATCH": {"allow_redirects": False},
+         }
+ 
+         #: Trust environment settings for proxy configuration, default
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### 💬 Copilot
+
+**Root cause:** Both `api.py` (`_METHOD_DEFAULTS`) and `sessions.py` (`method_defaults`) incorrectly set `allow_redirects: False` for POST, PUT, and PATCH methods. This broke redirect-following for body-carrying HTTP methods. Only HEAD should default to `allow_redirects=False`.
+
+**Fix:** Removed POST, PUT, and PATCH from the defaults dicts in both files, leaving only HEAD with `allow_redirects: False`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

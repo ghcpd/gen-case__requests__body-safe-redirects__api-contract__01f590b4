@@ -1,0 +1,62 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo  (read & edit files here)
+- Docker container: bugbash-f01259be  (test here, repo mounted at /repo)
+
+## Problem Statement
+## POST requests no longer follow redirects after upgrading
+
+I just updated to the latest version of the requests library and something broke in my deployment pipeline. I have a service that does POST requests to an internal API gateway, which uses 307 redirects to route traffic to backend services. This has been working perfectly for months.
+
+After the upgrade, my POST requests are returning the redirect response directly instead of following through to the destination. GET requests still work fine — it's only POST that's affected. I think PUT might be broken too but haven't confirmed.
+
+Here's a simplified version of what I'm doing:
+
+```python
+import requests
+
+resp = requests.post("https://my-gateway.internal/api/submit", data={"payload": "test"})
+print(resp.status_code)  # Was 200, now returns 307
+print(resp.json())  # Fails because there's no body in the redirect response
+```
+
+The gateway at `/api/submit` sends back a 307 to the actual backend, and the library used to handle that automatically. Now it just stops at the redirect and hands me the 307 response. My downstream services are all failing because they expect the response data from the final endpoint.
+
+I also noticed some of my 301 redirect flows are broken for POST. I have a legacy endpoint that returns 301 and the library used to follow that and convert the POST to a GET on the target URL. That's also not happening anymore.
+
+I've tried pinning different versions of urllib3 and certifi thinking maybe a transitive dependency changed something, but the issue goes away when I downgrade requests itself. Running Python 3.10.12 on Ubuntu, nothing else changed in my environment.
+
+Is this an intentional behavioral change? I didn't see anything in the release notes about redirect handling. If it is intentional, what's the recommended workaround? I have dozens of API calls that depend on the old behavior and adding explicit options to every single one would be painful.
+
+Thanks for any help, this is blocking a production deploy for us.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f01259be bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f01259be bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f01259be bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST tests/test_requests.py::TestRequests::test_HTTP_307_ALLOW_REDIRECT_POST_WITH_SEEKABLE tests/test_requests.py::TestRequests::test_http_301_changes_post_to_get tests/test_requests.py::TestRequests::test_http_302_changes_post_to_get tests/test_requests.py::TestRequests::test_http_303_changes_post_to_get -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__body-safe-redirects__api-contract__01f590b4_claude-opus-4.6_bhk81hru/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
